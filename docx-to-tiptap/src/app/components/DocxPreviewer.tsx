@@ -19,13 +19,16 @@ export default function DocxPreviewer() {
     extensions,
     editable: false,
     content: null,
-    immediatelyRender: false,
+    immediatelyRender: false, 
   })
 
   useEffect(() => {
     if (!editor) return
-    if (json) editor.commands.setContent(json)
-    else editor.commands.clearContent()
+    if (json && typeof json === 'object' && json.type === 'doc') {
+      editor.commands.setContent(json)
+    } else {
+      editor.commands.clearContent()
+    }
   }, [editor, json])
 
   const submitFile = async (file: File) => {
@@ -35,20 +38,32 @@ export default function DocxPreviewer() {
     try {
       const fd = new FormData()
       fd.append('file', file)
+
       const res = await fetch('/api/convert', { method: 'POST', body: fd })
       const text = await res.text()
+
       let data: any
       try {
         data = JSON.parse(text)
       } catch {
         throw new Error(text || 'Server returned non-JSON')
       }
-      if (!res.ok) throw new Error(data?.error || 'Server error')
+
+      if (!res.ok) {
+        const msg = data?.details || data?.error || 'Server error'
+        throw new Error(msg)
+      }
+
+      if (!data?.doc || data?.doc?.type !== 'doc') {
+        throw new Error('Unexpected response: missing TipTap doc')
+      }
+
       setJson(data.doc)
     } catch (e: any) {
       setError(e?.message || 'Failed to convert')
     } finally {
       setLoading(false)
+      if (inputRef.current) inputRef.current.value = ''
     }
   }
 
@@ -121,7 +136,11 @@ export default function DocxPreviewer() {
       </div>
 
       {loading && <p>Конвертация…</p>}
-      {error && <p style={{ color: '#b91c1c', whiteSpace: 'pre-wrap' }}>Ошибка: {error}</p>}
+      {error && (
+        <p style={{ color: '#b91c1c', whiteSpace: 'pre-wrap' }}>
+          Error: {error}
+        </p>
+      )}
 
       <section
         style={{

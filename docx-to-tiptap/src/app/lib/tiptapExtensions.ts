@@ -1,4 +1,3 @@
-// lib/tiptapExtensions.ts
 import StarterKit from '@tiptap/starter-kit'
 import CodeBlock from '@tiptap/extension-code-block'
 import Link from '@tiptap/extension-link'
@@ -11,7 +10,10 @@ import TableHeader from '@tiptap/extension-table-header'
 export function makeExtensions(opts?: { openLinksOnClick?: boolean }) {
   const openLinksOnClick = opts?.openLinksOnClick ?? false
   return [
-    StarterKit,
+    StarterKit.configure({
+      codeBlock: false, 
+      link: false,   
+    }),
     CodeBlock,
     Link.configure({ HTMLAttributes: { rel: 'noopener noreferrer nofollow' }, openOnClick: openLinksOnClick }),
     Image,

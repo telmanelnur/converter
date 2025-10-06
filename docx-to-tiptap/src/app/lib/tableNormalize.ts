@@ -1,4 +1,3 @@
-// lib/tableNormalize.ts
 export type HeaderPolicy = 'NONE' | 'ROW_ONLY' | 'ROW_AND_COL'
 
 export function normalizeTables(d: Document, headerPolicy: HeaderPolicy, padRaggedRows: boolean) {
